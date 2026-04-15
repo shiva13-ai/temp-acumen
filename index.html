@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maze Runner Pro - Vercel Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Exact same CSS as before */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root { --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%); --glass-bg: rgba(255, 255, 255, 0.1); --glass-border: rgba(255, 255, 255, 0.18); --active-color: rgba(255, 255, 255, 0.5); --success-color: #4ade80; --warning-color: #fbbf24; --error-color: #ef4444; }
+        body { font-family: 'Poppins', sans-serif; background: var(--primary-gradient); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: white; overflow-x: hidden; }
+        .header { text-align: center; margin-bottom: 30px; }
+        h1 { font-size: 2.8rem; font-weight: 700; margin-bottom: 10px; text-shadow: 2px 2px 8px rgba(0,0,0,0.3); }
+        .subtitle { font-size: 1.1rem; opacity: 0.9; }
+        .controller { background: var(--glass-bg); backdrop-filter: blur(20px); border-radius: 30px; padding: 40px; box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37); border: 1px solid var(--glass-border); max-width: 500px; width: 100%; }
+        .connection-status { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; background: rgba(0, 0, 0, 0.2); border-radius: 15px; margin-bottom: 25px; font-size: 0.95rem; }
+        .status-left { display: flex; align-items: center; gap: 10px; }
+        .status-indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--success-color); box-shadow: 0 0 10px currentColor; }
+        .joystick-container { position: relative; width: 320px; height: 320px; margin: 30px auto; }
+        .direction-btn { position: absolute; width: 95px; height: 95px; background: var(--glass-bg); border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 50%; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 2.2rem; user-select: none; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
+        .direction-btn:active, .direction-btn.active { background: var(--active-color); border-color: rgba(255, 255, 255, 0.8); transform: scale(0.92); }
+        .btn-label { font-size: 0.75rem; font-weight: 600; margin-top: 5px; opacity: 0.8; color: white;}
+        #forward { top: 0; left: 50%; transform: translateX(-50%); }
+        #backward { bottom: 0; left: 50%; transform: translateX(-50%); }
+        #left { left: 0; top: 50%; transform: translateY(-50%); }
+        #right { right: 0; top: 50%; transform: translateY(-50%); }
+        .center-circle { position: absolute; width: 70px; height: 70px; background: rgba(255, 255, 255, 0.25); border: 3px solid rgba(255, 255, 255, 0.4); border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; }
+        .status-display { margin-top: 30px; text-align: center; padding: 20px; background: rgba(255, 255, 255, 0.08); border-radius: 15px; }
+        #statusText { font-size: 1.1rem; font-weight: 600; margin-bottom: 5px; }
+        .settings-panel { margin-top: 20px; background: rgba(0, 0, 0, 0.15); border-radius: 15px; padding: 15px;}
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        input[type="range"] { width: 120px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Maze Runner Pro</h1>
+        <p class="subtitle">Cloud Haptic Navigation System</p>
+    </div>
+    
+    <div class="controller">
+        <div class="connection-status">
+            <div class="status-left">
+                <span class="status-indicator"></span>
+                <span>Connected to Cloud Firebase</span>
+            </div>
+        </div>
+        
+        <div class="joystick-container">
+            <button class="direction-btn" id="forward" onmousedown="sendCmd('forward', 'on')" onmouseup="sendCmd('forward', 'off')" ontouchstart="sendCmd('forward', 'on')" ontouchend="sendCmd('forward', 'off')">
+                <span>⬆️</span><span class="btn-label">FORWARD</span>
+            </button>
+            <button class="direction-btn" id="left" onmousedown="sendCmd('left', 'on')" onmouseup="sendCmd('left', 'off')" ontouchstart="sendCmd('left', 'on')" ontouchend="sendCmd('left', 'off')">
+                <span>⬅️</span><span class="btn-label">LEFT</span>
+            </button>
+            <button class="direction-btn" id="right" onmousedown="sendCmd('right', 'on')" onmouseup="sendCmd('right', 'off')" ontouchstart="sendCmd('right', 'on')" ontouchend="sendCmd('right', 'off')">
+                <span>➡️</span><span class="btn-label">RIGHT</span>
+            </button>
+            <button class="direction-btn" id="backward" onmousedown="sendCmd('backward', 'on')" onmouseup="sendCmd('backward', 'off')" ontouchstart="sendCmd('backward', 'on')" ontouchend="sendCmd('backward', 'off')">
+                <span>⬇️</span><span class="btn-label">BACK</span>
+            </button>
+            <div class="center-circle">CTRL</div>
+        </div>
+        
+        <div class="status-display">
+            <div id="statusText">Ready to Guide</div>
+        </div>
+        
+        <div class="settings-panel">
+            <div class="setting-item">
+                <span>Vibration Strength</span>
+                <input type="range" id="strengthSlider" min="50" max="255" value="255" oninput="updateStrength(this.value)">
+            </div>
+            <div class="setting-item"><span>Current Strength</span><span id="strengthValue">100%</span></div>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
+        // !!! PASTE YOUR FIREBASE URL HERE !!!
+        const firebaseConfig = {
+            databaseURL: "https://mazerunner-9d54b-default-rtdb.firebaseio.com/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        
+        window.vibrationStrength = 255;
+
+        window.updateStrength = function(value) {
+            window.vibrationStrength = parseInt(value);
+            document.getElementById('strengthValue').textContent = Math.round((value / 255) * 100) + '%';
+        }
+
+        window.sendCmd = function(direction, state) {
+            // Visual updates
+            if(state === 'on') {
+                document.getElementById(direction).classList.add('active');
+                document.getElementById('statusText').textContent = `Moving ${direction.toUpperCase()}...`;
+            } else {
+                document.getElementById(direction).classList.remove('active');
+                document.getElementById('statusText').textContent = 'Ready to Guide';
+            }
+
+            // Write the command directly to the Cloud Database!
+            set(ref(db, 'command'), {
+                direction: direction,
+                state: state,
+                strength: window.vibrationStrength
+            });
+        }
+    </script>
+</body>
+</html>
